@@ -18,31 +18,55 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 fn solve(puzzle: &Puzzle) -> (i32, i32) {
     let mut squares: usize = 0;
-    for i_forest in 0..puzzle.len() - puzzle.width - 1 {
-        if !puzzle.forest[i_forest] {
+    let mut skewed_squares: usize = 0;
+    for i_forest in 1..puzzle.len() - puzzle.width - 1 {
+        if i_forest % puzzle.width == 0
+            || (i_forest + 1) % puzzle.width == 0
+            || i_forest < puzzle.width
+            || i_forest > puzzle.len() - puzzle.width
+        {
             continue;
         }
         for square_size in 1..min(puzzle.width, puzzle.height) {
-            // upper right corner
-            let ur = i_forest + square_size;
-            if i_forest % puzzle.width > ur % puzzle.width {
-                continue;
-            }
+            for skew in 0..=square_size {
+                if i_forest % puzzle.width + square_size >= puzzle.width
+                    || i_forest + square_size * puzzle.width >= puzzle.len()
+                {
+                    break;
+                }
+                // dbg!(i_forest, square_size, skew, "-----");
+                let first = i_forest + skew - puzzle.width;
+                let second = i_forest + square_size + skew * puzzle.width;
+                let third = i_forest + square_size - 1 - skew + puzzle.width * square_size;
+                let forth = i_forest + (puzzle.width * (square_size - 1)) - 1 - skew * puzzle.width;
 
-            // lower left corner
-            let ll = i_forest + square_size * puzzle.width;
-            if ll >= puzzle.len() {
-                continue;
-            }
-
-            // lower right corner
-            let lr = i_forest + square_size * puzzle.width + square_size;
-
-            if [i_forest, ur, ll, lr].iter().all(|i| puzzle.forest[*i]) {
-                squares += 1;
-                // println!("{}, {}", i_forest, square_size);
+                if [first, second, third, forth].iter().all(|i| {
+                    if *i >= puzzle.len() {
+                        false
+                    } else {
+                        puzzle.forest[*i]
+                    }
+                }) {
+                    if skew == square_size {
+                        squares += 1;
+                        // dbg!(
+                        //     "square:",
+                        //     i_forest,
+                        //     square_size,
+                        //     skew,
+                        //     first,
+                        //     second,
+                        //     third,
+                        //     forth,
+                        //     "-----"
+                        // );
+                    } else {
+                        skewed_squares += 1;
+                        // dbg!("skew:", i_forest, square_size, skew, "-----");
+                    }
+                }
             }
         }
     }
-    (squares as i32, 0)
+    (squares as i32, (squares + skewed_squares) as i32)
 }
