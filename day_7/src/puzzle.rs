@@ -139,7 +139,7 @@ pub struct Point {
     pub hints: Vec<Hint>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Hint {
     Distance { id: usize, delta: (i32, i32) },
     Between { id_1: usize, id_2: usize },
